@@ -83,37 +83,32 @@
 
         <!-- Login Content -->
         <main class="relative z-10 flex-1 flex flex-col items-center justify-center px-4 py-8">
-            <div class="mb-10">
-                <h2 class="text-4xl font-black mb-3 gradient-text">Enter Your Identity</h2>
-                <p class="text-slate-400">Choose your username to access the network</p>
+            <div class="text-center mb-8">
+                <h1
+                    class="text-3xl md:text-5xl font-bold tracking-tight mb-3 bg-clip-text text-transparent bg-gradient-to-b from-white to-white/40">
+                    Choose Access Protocol
+                </h1>
             </div>
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div class="space-y-4">
-                    <!-- SECURE VAULT -->
-                    <button onclick="selectVault()"
-                        class="animated-btn vault-btn relative overflow-hidden glass-panel w-full py-6 rounded-2xl hover:scale-[1.02] transition-all border-2 border-transparent hover:border-primary group">
-                        <div class="flex flex-col items-center justify-center gap-4">
-                            <div
-                                class="w-20 h-20 glass-pill flex items-center justify-center rounded-full group-hover:scale-110 transition-transform">
-                                <span class="material-symbols-outlined text-4xl text-primary">lock</span>
-                            </div>
-                            <div>
-                                <h3 class="text-xl font-bold mb-1">SECURE VAULT</h3>
-                                <p class="text-sm text-slate-400">Enter with custom username</p>
-                            </div>
-                        </div>
-                    </button>
-
-                    <!-- Username Input (Hidden Initially) -->
-                    <div id="vault-input" class="hidden glass-panel p-6 rounded-2xl border-2 border-primary/30">
-                        <label class="block text-sm font-bold mb-3 text-primary">Enter Your Username</label>
-                        <input type="text" id="username-vault"
-                            class="w-full bg-white/5 border border-white/10 rounded-lg px-4 py-3 text-white focus:border-primary focus:ring-2 focus:ring-primary/50 outline-none"
-                            placeholder="Your name..." onkeydown="if(event.key === 'Enter') accessVault()" />
-                        <button onclick="accessVault()"
-                            class="mt-4 w-full bg-primary hover:bg-blue-600 text-white font-bold py-3 rounded-lg transition-all">
-                            ACCESS ENCRYPTED CORE
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-5xl px-4">
+                <!-- SECURE VAULT -->
+                <div class="glass-card rounded-xl p-8 flex flex-col items-center text-center group">
+                    <div class="w-full aspect-square mb-8 rounded-lg overflow-hidden flex items-center justify-center bg-black/20 relative group-hover:bg-primary/10 transition-colors"
+                        style="max-height:150px">
+                        <span
+                            class="material-symbols-outlined text-6xl text-primary/80 group-hover:scale-110 transition-transform">lock_open</span>
+                    </div>
+                    <h2 class="text-2xl font-bold mb-2 tracking-wide uppercase">Secure Vault</h2>
+                    <div class="w-full space-y-4">
+                        <input id="username"
+                            class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-white/20"
+                            placeholder="Username (admin for panel)" type="text" />
+                        <input id="password"
+                            class="w-full bg-black/40 border border-white/10 rounded-lg px-4 py-3 text-sm focus:border-primary focus:ring-1 focus:ring-primary outline-none transition-all placeholder:text-white/20"
+                            placeholder="Password" type="password" />
+                        <button onclick="login()"
+                            class="liquid-button w-full bg-primary py-4 rounded-lg font-bold uppercase tracking-widest text-sm shadow-lg shadow-primary/20">
+                            Access Encrypted Core
                         </button>
                     </div>
                 </div>
@@ -427,24 +422,6 @@
         });
 
         socket.on("login-error", (msg) => { alert(msg); });
-
-        function accessVault() {
-            const input = document.getElementById("username-vault");
-            const username = input.value.trim();
-            if (!username) return alert("Please enter a username");
-
-            currentUser = username;
-            socket.emit("register", username);
-            showChatPanel();
-        }
-
-        function vanishIntoNetwork() {
-            // Generate random anonymous username
-            const randomName = "User" + Math.floor(Math.random() * 9999);
-            currentUser = randomName;
-            socket.emit("register", randomName);
-            showChatPanel();
-        }
 
         // --- CONTACTS UI ---
         function addContact() {

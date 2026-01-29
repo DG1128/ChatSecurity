@@ -1,0 +1,162 @@
+/* Custom Styles from User Design */
+
+/* --- Glassmorphism Utils --- */
+.glass-card {
+    background: rgba(28, 33, 39, 0.4);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.glass-card:hover {
+    border-color: #137fec;
+    background: rgba(19, 127, 236, 0.05);
+    transform: translateY(-4px);
+    box-shadow: 0 0 30px rgba(19, 127, 236, 0.2);
+}
+
+.liquid-button {
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.liquid-button::after {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.2) 0%, transparent 70%);
+    transform: scale(0);
+    transition: transform 0.6s ease;
+}
+
+.liquid-button:hover::after {
+    transform: scale(1);
+}
+
+.mesh-bg {
+    background-color: #101922;
+    background-image:
+        radial-gradient(at 0% 0%, rgba(19, 127, 236, 0.15) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(19, 127, 236, 0.1) 0px, transparent 50%);
+}
+
+.floating-shape {
+    position: absolute;
+    background: linear-gradient(45deg, rgba(19, 127, 236, 0.1), transparent);
+    border: 1px solid rgba(19, 127, 236, 0.2);
+    z-index: 0;
+}
+
+/* Chat Dashboard Utils */
+.perspective-sidebar {
+    perspective: 1000px;
+}
+
+.card-3d-hover {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card-3d-hover:hover {
+    transform: translateZ(20px) rotateY(-5deg);
+    box-shadow: 20px 20px 40px rgba(0, 0, 0, 0.4);
+}
+
+.floating-menu-3d {
+    transform: translateZ(50px);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5), inset 0 0 10px rgba(255, 255, 255, 0.05);
+}
+
+/* Animations */
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+@keyframes pulse-sphere {
+
+    0%,
+    100% {
+        transform: scale(1);
+        box-shadow: 0 0 5px #22c55e, inset 0 0 10px rgba(255, 255, 255, 0.5);
+    }
+
+    50% {
+        transform: scale(1.2);
+        box-shadow: 0 0 15px #22c55e, inset 0 0 15px rgba(255, 255, 255, 0.8);
+    }
+}
+
+@keyframes wave {
+
+    0%,
+    60%,
+    100% {
+        transform: translateY(0);
+    }
+
+    30% {
+        transform: translateY(-4px);
+    }
+}
+
+.shimmer-border {
+    position: relative;
+    overflow: hidden;
+}
+
+.shimmer-border::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    background: linear-gradient(90deg,
+            transparent 0%,
+            rgba(59, 130, 246, 0) 25%,
+            rgba(59, 130, 246, 0.5) 50%,
+            rgba(59, 130, 246, 0) 75%,
+            transparent 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    animation: shimmer 4s infinite linear;
+}
+
+.online-sphere {
+    background: radial-gradient(circle at 30% 30%, #4ade80, #166534);
+    animation: pulse-sphere 2s infinite ease-in-out;
+}
+
+.glass-pin-3d {
+    filter: drop-shadow(0 0 8px rgba(59, 130, 246, 0.6));
+    transform: rotateX(15deg) rotateZ(5deg);
+}
+
+.wave-dot {
+    animation: wave 1.2s infinite ease-in-out;
+}
+
+/* Utilities for Tailwind Application via @apply not working in plain CSS without build step ?
+   Actually, since we use CDN, we can't use @apply in external CSS easily unless we use the style tag with type="text/tailwindcss".
+   I will replicate the effects of the tailwind classes in standard CSS or just put these specific classes in the HTML style tag to be safe, 
+   OR I just use standard CSS for these custom classes as defined above.
+   The user's code had `.glass-pill-received` using `@apply`. Since I am moving to `style.css` which is linked as standard css, `@apply` won't work.
+   I must manually expand the styles or Keep them in the HTML <style type="text/tailwindcss"> block.
+   
+   DECISION: I will put the Tailwind-specific custom utility classes back into the HTML file's <style> block to ensure the CDN processes them correctly.
+   This file `style.css` will hold the pure CSS animations and standard classes.
+*/
+
+.hidden {
+    display: none !important;
+}

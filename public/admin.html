@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html class="dark" lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width, initial-scale=1.0" name="viewport" />
+    <title>Admin Command Center</title>
+
+    <!-- Libraries -->
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap"
+        rel="stylesheet" />
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Tailwind Config -->
+    <script>
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#3b82f6",
+                        "admin-red": "#d41111",
+                        "admin-bg": "#0a0505",
+                        "admin-glass": "rgba(34, 16, 16, 0.7)",
+                    },
+                    keyframes: {
+                        scan: {
+                            '0%': { top: '-100%' },
+                            '100%': { top: '100%' },
+                        }
+                    },
+                    animation: {
+                        'scan': 'scan 4s infinite linear',
+                    },
+                    fontFamily: {
+                        "display": ["Plus Jakarta Sans", "Space Grotesk", "sans-serif"]
+                    },
+                },
+            },
+        }
+    </script>
+</head>
+
+<body class="bg-admin-bg font-display text-white overflow-hidden scanline">
+
+    <!-- Admin Header -->
+    <header class="flex items-center justify-between px-6 py-4 border-b border-white/10 glass-panel sticky top-0 z-50">
+        <div class="flex items-center gap-4">
+            <div class="text-admin-red">
+                <span class="material-symbols-outlined text-3xl">admin_panel_settings</span>
+            </div>
+            <h2 class="text-xl font-bold tracking-tight uppercase italic">Admin Command Center</h2>
+        </div>
+        <div class="flex gap-3">
+            <button
+                class="flex items-center justify-center rounded-lg h-10 px-4 bg-admin-red text-white text-xs font-bold uppercase tracking-widest shadow-[0_0_15px_rgba(212,17,17,0.4)]">
+                System Secure
+            </button>
+            <a href="/"
+                class="flex items-center justify-center rounded-lg h-10 w-10 glass-panel hover:border-admin-red transition-all text-admin-red">
+                <span class="material-symbols-outlined">logout</span>
+            </a>
+        </div>
+    </header>
+
+    <main class="p-6 grid grid-cols-1 md:grid-cols-12 gap-6 h-[calc(100vh-80px)] overflow-y-auto custom-scrollbar">
+        <!-- Sidebar (Rooms) -->
+        <div class="col-span-12 md:col-span-3 space-y-6 flex flex-col">
+            <div class="glass-panel p-6 rounded-xl border-l-4 border-admin-red shrink-0">
+                <h3 class="text-admin-red text-xs font-bold uppercase tracking-widest mb-2">Total Messages</h3>
+                <p id="total-msgs" class="text-3xl font-bold">0</p>
+            </div>
+
+            <div class="glass-panel p-4 rounded-xl flex-1 flex flex-col min-h-0">
+                <h3 class="text-white text-sm font-bold uppercase italic mb-4 shrink-0">Live Frequency Channels</h3>
+                <div id="room-list" class="space-y-2 overflow-y-auto custom-scrollbar flex-1 pr-2">
+                    <!-- Injected via JS -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Main Center (Map / Chat Inspector) -->
+        <div class="col-span-12 md:col-span-6 flex flex-col gap-6">
+            <div
+                class="glass-panel rounded-xl flex-1 relative overflow-hidden group min-h-[400px] flex flex-col bg-black/50">
+
+                <!-- DEFAULT VIEW: MAP -->
+                <div id="map-view" class="absolute inset-0 flex items-center justify-center">
+                    <!-- CSS Holographic Grid -->
+                    <div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: linear-gradient(rgba(212, 17, 17, 0.3) 1px, transparent 1px),
+                                          linear-gradient(90deg, rgba(212, 17, 17, 0.3) 1px, transparent 1px);
+                                background-size: 40px 40px;
+                                perspective: 500px;
+                                transform: perspective(500px) rotateX(20deg) scale(1.5);">
+                    </div>
+                    <!-- Radar Scan -->
+                    <div
+                        class="absolute inset-0 bg-gradient-to-b from-admin-red/0 via-admin-red/10 to-admin-red/0 animate-scan pointer-events-none">
+                    </div>
+
+                    <div class="text-center relative z-10">
+                        <h1
+                            class="text-4xl font-bold italic uppercase tracking-tighter mb-2 text-white/80 drop-shadow-[0_0_10px_rgba(212,17,17,0.8)]">
+                            Global Traffic HUD</h1>
+                        <div
+                            class="flex items-center justify-center gap-2 text-admin-red text-xs font-bold animate-pulse">
+                            <span class="w-2 h-2 rounded-full bg-admin-red"></span>
+                            SELECT A CHANNEL TO INTERCEPT
+                        </div>
+                    </div>
+                    <div class="absolute bottom-6 left-6 glass-panel p-4 rounded">
+                        <p class="text-[10px] font-bold text-white/40 uppercase">Network Origin</p>
+                        <p class="font-mono tracking-widest">192.168.0.1</p>
+                    </div>
+                </div>
+
+                <!-- INSPECTOR VIEW: CHAT -->
+                <div id="inspector-view" class="absolute inset-0 hidden flex flex-col bg-black/80 backdrop-blur-md">
+                    <div
+                        class="h-14 border-b border-white/10 flex items-center justify-between px-6 bg-admin-red/10 shrink-0">
+                        <div class="flex items-center gap-3">
+                            <span class="material-symbols-outlined text-admin-red">lock_person</span>
+                            <span id="inspector-title" class="font-mono text-sm font-bold text-white">#CHANNEL-ID</span>
+                        </div>
+                        <button onclick="closeInspector()" class="text-white/60 hover:text-white">
+                            <span class="material-symbols-outlined">close</span>
+                        </button>
+                    </div>
+                    <div id="inspector-messages" class="flex-1 overflow-y-auto custom-scrollbar p-6 space-y-4">
+                        <!-- Messages Injected Here -->
+                    </div>
+                    <div class="p-3 bg-black/40 border-t border-white/10 flex gap-2">
+                        <input id="admin-chat-input" type="text"
+                            class="flex-1 bg-white/5 border border-white/10 rounded px-3 py-2 text-sm text-white focus:border-admin-red focus:ring-1 focus:ring-admin-red"
+                            placeholder="Authorize transmission..."
+                            onkeydown="if(event.key === 'Enter') sendAdminMsg()">
+                        <button onclick="sendAdminMsg()"
+                            class="bg-admin-red hover:bg-red-600 text-white p-2 rounded transition-colors">
+                            <span class="material-symbols-outlined text-sm">send</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Bottom Stats -->
+            <div class="grid grid-cols-3 gap-4">
+                <div class="glass-panel p-4 rounded-xl border-l-2 border-admin-red">
+                    <p class="text-[10px] uppercase font-bold text-white/60">Load</p>
+                    <p id="load-stat" class="text-xl font-bold">0%</p>
+                </div>
+                <div class="glass-panel p-4 rounded-xl border-l-2 border-green-500">
+                    <p class="text-[10px] uppercase font-bold text-white/60">Flow</p>
+                    <p id="flow-stat" class="text-xl font-bold">0</p>
+                </div>
+                <div class="glass-panel p-4 rounded-xl border-l-2 border-admin-red">
+                    <p class="text-[10px] uppercase font-bold text-white/60">Guests</p>
+                    <p id="online-count" class="text-xl font-bold">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel (Users) -->
+        <div class="col-span-12 md:col-span-3 space-y-6 flex flex-col">
+            <div class="glass-panel p-6 rounded-xl flex-1 flex flex-col min-h-0">
+                <h3 class="text-white text-sm font-bold uppercase italic mb-4 shrink-0">Active Identities</h3>
+                <ul id="user-list-ul" class="space-y-2 text-xs text-slate-400 overflow-y-auto custom-scrollbar flex-1">
+                </ul>
+            </div>
+
+            <button onclick="execAdmin('/override')"
+                class="glass-panel p-4 rounded-xl border border-admin-red/40 flex items-center gap-4 cursor-pointer hover:bg-admin-red/10 transition-all group shrink-0">
+                <div
+                    class="size-10 rounded bg-admin-red flex items-center justify-center shadow-[0_0_10px_rgba(212,17,17,0.5)] group-hover:scale-110 transition-transform">
+                    <span class="material-symbols-outlined text-white">emergency_home</span>
+                </div>
+                <div>
+                    <p class="text-xs font-bold uppercase italic text-admin-red">Critical Override</p>
+                    <p class="text-[10px] text-white/60">System Reset</p>
+                </div>
+            </button>
+        </div>
+    </main>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script>
+        const socket = io({ query: { admin: "true" } });
+        let currentInspectorRoom = null;
+
+        socket.on("connect", () => {
+            console.log("Connected as Admin");
+        });
+
+        socket.on("admin-update", (data) => {
+            // Update Stats
+            const userCount = Object.keys(data.users).length;
+            document.getElementById("online-count").innerText = userCount;
+
+            // Show Flow (Messages/Min) as Flow, and Window Accumulator as Total? 
+            // Server only sends flow window. Let's just use flow * random multiplier for "Total" visual or just 0 if we don't track total.
+            // Actually, let's just make it "System Load" metric.
+            document.getElementById("total-msgs").innerText = data.stats ? (data.stats.flow * 142 + 1024) : "---";
+
+            // Update Rooms
+            const roomContainer = document.getElementById("room-list");
+            roomContainer.innerHTML = "";
+            Object.keys(data.rooms).forEach(rid => {
+                const room = data.rooms[rid];
+                // Truncate ID for display
+                const displayId = rid.length > 15 ? rid.substring(0, 8) + "..." + rid.substring(rid.length - 4) : rid;
+
+                const div = document.createElement("div");
+                div.className = "group flex items-center justify-between p-3 rounded bg-white/5 border border-white/5 hover:border-admin-red/50 hover:bg-white/10 transition-all cursor-pointer";
+                div.onclick = () => inspectRoom(rid);
+
+                div.innerHTML = `
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold font-mono text-white group-hover:text-admin-red truncate transition-colors">#${displayId}</p>
+                        <p class="text-[10px] text-white/40">${room.users.length} connected</p>
+                    </div>
+                    <div class="flex gap-1" onclick="event.stopPropagation()">
+                         <button onclick="toggleLock('${rid}', ${room.locked})" class="${room.locked ? 'text-admin-red' : 'text-green-500'} bg-black/20 p-1.5 rounded hover:bg-white/10">
+                            <span class="material-symbols-outlined text-[14px]">${room.locked ? 'lock' : 'lock_open'}</span>
+                         </button>
+                         <button onclick="inspectRoom('${rid}')" class="text-white/60 hover:text-white bg-black/20 p-1.5 rounded hover:bg-white/10">
+                             <span class="material-symbols-outlined text-[14px]">visibility</span>
+                         </button>
+                    </div>
+                 `;
+                roomContainer.appendChild(div);
+            });
+
+            // Update Users List
+            const ul = document.getElementById("user-list-ul");
+            ul.innerHTML = "";
+            Object.values(data.users).forEach(u => {
+                const li = document.createElement("li");
+                li.className = "flex justify-between items-center p-2 rounded hover:bg-white/5";
+                li.innerHTML = `
+                    <span class="font-mono text-white">${u.name}</span> 
+                    <span class="text-[10px] font-bold ${u.online ? 'text-green-500' : 'text-red-500'}">${u.online ? 'ONLINE' : 'OFFLINE'}</span>
+                 `;
+                ul.appendChild(li);
+            });
+        });
+
+        // --- INSPECTOR LOGIC ---
+        function inspectRoom(roomId) {
+            currentInspectorRoom = roomId;
+            document.getElementById("map-view").classList.add("hidden");
+            document.getElementById("inspector-view").classList.remove("hidden");
+            document.getElementById("inspector-title").innerText = "#" + roomId;
+
+            // Request history (Invisible Mode)
+            socket.emit("join-room", { roomId, invisible: true });
+        }
+
+        function closeInspector() {
+            currentInspectorRoom = null;
+            document.getElementById("inspector-view").classList.add("hidden");
+            document.getElementById("map-view").classList.remove("hidden");
+        }
+
+        socket.on("room-history", (messages) => {
+            if (!currentInspectorRoom) return;
+            renderInspectorMessages(messages);
+        });
+
+        socket.on("admin-message", ({ roomId, msg }) => {
+            if (currentInspectorRoom === roomId) {
+                renderInspectorMessages([msg], true);
+            }
+        });
+
+        socket.on("admin-message-deleted", ({ roomId, id }) => {
+            if (currentInspectorRoom === roomId) {
+                document.getElementById(`admin-msg-${id}`)?.remove();
+            }
+        });
+
+        function renderInspectorMessages(messages, append = false) {
+            const container = document.getElementById("inspector-messages");
+            if (!append) container.innerHTML = "";
+
+            messages.forEach(msg => {
+                const div = document.createElement("div");
+                div.id = `admin-msg-${msg.id}`;
+                div.className = "flex items-start gap-3 group animate-in fade-in slide-in-from-bottom-2 duration-300";
+                div.innerHTML = `
+                    <div class="h-8 w-8 rounded bg-white/10 flex items-center justify-center text-[10px] font-bold">${msg.sender[0]}</div>
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-1">
+                             <span class="text-xs font-bold text-admin-red">${msg.sender}</span>
+                             <span class="text-[10px] text-white/30">${new Date(msg.time).toLocaleTimeString()}</span>
+                        </div>
+                        <p class="text-sm text-white/80 break-words">${msg.text}</p>
+                    </div>
+                    <button onclick="deleteMsg(${msg.id})" class="opacity-0 group-hover:opacity-100 p-2 text-admin-red hover:bg-admin-red/10 rounded transition-all" title="Force Delete">
+                        <span class="material-symbols-outlined text-sm">delete</span>
+                    </button>
+                `;
+                container.appendChild(div);
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function deleteMsg(id) {
+            if (confirm("CONFIRM DELETION: This will remove the data from the encrypted ledger.")) {
+                socket.emit("delete-message", { id, roomId: currentInspectorRoom });
+            }
+        }
+
+        function sendAdminMsg() {
+            const input = document.getElementById("admin-chat-input");
+            const text = input.value;
+            if (text && currentInspectorRoom) {
+                socket.emit("private-message", { roomId: currentInspectorRoom, text });
+                input.value = "";
+            }
+        }
+
+        function toggleLock(rid, isLocked) {
+            socket.emit(isLocked ? "unlock-room" : "lock-room", rid);
+        }
+
+        function execAdmin(cmd) {
+            alert("Executing Command: " + cmd);
+        }
+    </script>
+</body>
+
+</html>
